@@ -13,12 +13,6 @@
 </p>
 
 <p align="center">
-  <a href="app/project-demo.mp4">
-    <img src="docs/assets/demo-preview.png" alt="MultiModal RAG Studio demo preview" width="900">
-  </a>
-</p>
-
-<p align="center">
   <a href="app/project-demo.mp4"><strong>Watch the full project demo video</strong></a>
 </p>
 
