@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title or "MultiModal RAG Studio" }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-logo">M</div>
+            <div>
+                <h1>MultiModal</h1>
+                <p>RAG Studio</p>
+            </div>
+        </div>
+
+        <nav>
+            <a href="/">Dashboard</a>
+            <a href="/ingest">Ingest</a>
+            <a href="/search">Search</a>
+            <a href="/rag">RAG Chat</a>
+            <a href="/library">Library</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<script src="/static/js/app.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

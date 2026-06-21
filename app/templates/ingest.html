@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header">
+    <p class="eyebrow">Ingestion Pipeline</p>
+    <h2>Upload multimodal files</h2>
+    <p>Supported: TXT, MD, PDF, PNG, JPG, MP3, WAV, MP4, MOV.</p>
+</section>
+
+<section class="panel">
+    <form id="uploadForm" class="upload-box">
+        <input id="fileInput" type="file" name="files" multiple>
+        <div>
+            <h3>Drop files here or click to upload</h3>
+            <p>Files will be chunked, embedded with Gemini Embedding 2, and stored in ChromaDB.</p>
+        </div>
+        <button class="primary-btn" type="submit">Start Ingestion</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h3>Jobs</h3>
+    <div id="jobList" class="job-list"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const uploadForm = document.getElementById("uploadForm");
+const fileInput = document.getElementById("fileInput");
+const jobList = document.getElementById("jobList");
+
+uploadForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const formData = new FormData();
+    for (const file of fileInput.files) {
+        formData.append("files", file);
+    }
+
+    const res = await fetch("/api/ingest/upload", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+        alert(data.detail || "Upload failed");
+        return;
+    }
+
+    for (const item of data.created) {
+        addJobCard(item);
+        pollJob(item.job_id);
+    }
+});
+
+function addJobCard(item) {
+    const div = document.createElement("div");
+    div.className = "job-card";
+    div.id = `job-${item.job_id}`;
+    div.innerHTML = `
+        <strong>${item.file_name}</strong>
+        <p>${item.job_id}</p>
+        <div class="progress"><span style="width:0%"></span></div>
+        <small>Queued</small>
+    `;
+    jobList.prepend(div);
+}
+
+async function pollJob(jobId) {
+    const card = document.getElementById(`job-${jobId}`);
+    const interval = setInterval(async () => {
+        const res = await fetch(`/api/ingest/jobs/${jobId}`);
+        const job = await res.json();
+
+        const bar = card.querySelector(".progress span");
+        const small = card.querySelector("small");
+
+        bar.style.width = `${job.progress}%`;
+        const detail = job.status === "failed"
+            ? (job.error_message || job.message || "")
+            : (job.message || "");
+
+        small.textContent = `${job.status}: ${detail}`;
+
+        if (job.status === "completed" || job.status === "failed") {
+            clearInterval(interval);
+        }
+    }, 1500);
+}
+</script>
+{% endblock %}

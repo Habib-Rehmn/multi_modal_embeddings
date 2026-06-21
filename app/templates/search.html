@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header">
+    <p class="eyebrow">Cross-Modal Search</p>
+    <h2>Search across every indexed modality</h2>
+</section>
+
+<section class="panel">
+    <div class="tabs">
+        <button class="tab active" data-tab="textSearch">Text Query</button>
+        <button class="tab" data-tab="fileSearch">File Query</button>
+    </div>
+
+    <form id="textSearch" class="search-form">
+        <input name="query" placeholder="Search anything: images, PDFs, videos, audio, text..." required>
+        <select name="media_type">
+            <option value="all">All media</option>
+            <option value="text">Text</option>
+            <option value="pdf">PDF</option>
+            <option value="image">Images</option>
+            <option value="audio">Audio</option>
+            <option value="video">Video</option>
+        </select>
+        <button class="primary-btn">Search</button>
+    </form>
+
+    <form id="fileSearch" class="search-form hidden">
+        <input name="file" type="file" required>
+        <select name="media_type">
+            <option value="all">All media</option>
+            <option value="text">Text</option>
+            <option value="pdf">PDF</option>
+            <option value="image">Images</option>
+            <option value="audio">Audio</option>
+            <option value="video">Video</option>
+        </select>
+        <button class="primary-btn">Search by File</button>
+    </form>
+</section>
+
+<section id="searchNote" class="search-note hidden"></section>
+<section id="results" class="results-grid"></section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll(".tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        document.querySelectorAll(".search-form").forEach(f => f.classList.add("hidden"));
+        document.getElementById(btn.dataset.tab).classList.remove("hidden");
+    });
+});
+
+document.getElementById("textSearch").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.target);
+    formData.append("top_k", "12");
+
+    const res = await fetch("/api/search/text", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await res.json();
+    renderResults(data.results || [], data.min_relevance_score);
+});
+
+document.getElementById("fileSearch").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.target);
+    formData.append("top_k", "12");
+
+    const res = await fetch("/api/search/file", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await res.json();
+    renderResults(data.results || [], data.min_relevance_score);
+});
+
+function renderResults(results, minScore) {
+    const container = document.getElementById("results");
+    const note = document.getElementById("searchNote");
+    container.innerHTML = "";
+
+    if (minScore !== undefined) {
+        note.classList.remove("hidden");
+        note.textContent = `Showing matches with relevance score ${Number(minScore).toFixed(2)} or higher.`;
+    } else {
+        note.classList.add("hidden");
+        note.textContent = "";
+    }
+
+    if (!results.length) {
+        container.innerHTML = `<div class="empty">No results found.</div>`;
+        return;
+    }
+
+    for (const item of results) {
+        const meta = item.metadata || {};
+        const thumb = meta.thumbnail_url || "";
+        const source = meta.segment_url || meta.source_url || "";
+
+        const card = document.createElement("article");
+        card.className = "result-card";
+
+        card.innerHTML = `
+            ${thumb ? `<img src="${thumb}" class="thumb">` : `<div class="thumb placeholder">${meta.media_type || "file"}</div>`}
+            <div class="result-body">
+                <div class="result-top">
+                    <span class="badge">${meta.media_type || ""}</span>
+                    <span class="score">${Number(item.score || 0).toFixed(3)}</span>
+                </div>
+                <h3>${meta.file_name || "Untitled"}</h3>
+                <p>${(item.document || "").slice(0, 280)}</p>
+                <small>
+                    ${meta.page_number ? `Page ${meta.page_number}` : ""}
+                    ${meta.start_seconds ? ` ${meta.start_seconds}s - ${meta.end_seconds}s` : ""}
+                </small>
+                ${source ? `<a href="${source}" target="_blank" class="link">Open source</a>` : ""}
+            </div>
+        `;
+
+        container.appendChild(card);
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+jinja2
+python-multipart
+aiofiles
+pydantic-settings
+python-dotenv
+
+google-genai
+chromadb
+
+sqlalchemy
+pymupdf
+pillow

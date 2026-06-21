@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header">
+    <p class="eyebrow">Indexed Library</p>
+    <h2>All uploaded files</h2>
+</section>
+
+<section class="panel">
+    <div class="table">
+        <div class="table-row table-head">
+            <span>File</span>
+            <span>Type</span>
+            <span>Status</span>
+            <span>Chunks</span>
+            <span>Open</span>
+        </div>
+
+        {% for file in files %}
+        <div class="table-row">
+            <span>{{ file.original_name }}</span>
+            <span class="badge">{{ file.media_type }}</span>
+            <span>{{ file.status }}</span>
+            <span>{{ file.total_chunks }}</span>
+            <span><a href="/library/{{ file.id }}" class="link">Details</a></span>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

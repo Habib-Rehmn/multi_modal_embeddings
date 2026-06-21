@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+venv/
+.venv/
+env/
+.envrc
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+GEMINI_API_KEY=*
+
+# Local app data
+data/app.db
+data/chroma/
+data/uploads/
+data/processed/
+data/thumbnails/
+
+# Logs and runtime files
+*.log
+*.pid
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Editor and OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Keep README demo assets, but ignore ad-hoc recordings elsewhere
+*.webm
+*.mkv
+*.mov

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">AI Search Workspace</p>
+        <h2>Search text, PDFs, images, audio, and video from one place.</h2>
+        <p class="hero-text">
+            Powered by Gemini Embedding 2, Gemini LLM, FastAPI, and ChromaDB.
+        </p>
+    </div>
+    <a class="primary-btn" href="/ingest">Ingest Files</a>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <span>Total Files</span>
+        <strong>{{ total_files }}</strong>
+    </div>
+    <div class="stat-card">
+        <span>Indexed Files</span>
+        <strong>{{ indexed_files }}</strong>
+    </div>
+    <div class="stat-card">
+        <span>Vector Records</span>
+        <strong>{{ vector_count }}</strong>
+    </div>
+    <div class="stat-card">
+        <span>Chroma Status</span>
+        <strong>{{ chroma_status }}</strong>
+    </div>
+</section>
+
+<section class="panel">
+    <h3>Recent Ingestion Jobs</h3>
+
+    <div class="table">
+        <div class="table-row table-head">
+            <span>Job</span>
+            <span>Status</span>
+            <span>Progress</span>
+            <span>Message</span>
+        </div>
+
+        {% for job in recent_jobs %}
+        <div class="table-row">
+            <span>{{ job.id[:14] }}...</span>
+            <span class="badge">{{ job.status }}</span>
+            <span>{{ job.progress }}%</span>
+            <span>{{ job.message or job.error_message or "" }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header">
+    <p class="eyebrow">File Detail</p>
+    <h2>{{ asset.original_name }}</h2>
+    <p>{{ asset.media_type }} · {{ asset.status }} · {{ asset.total_chunks }} chunks</p>
+</section>
+
+<section class="panel">
+    <h3>File Metadata</h3>
+    <pre>{{ asset.source_path }}</pre>
+    {% if asset.error_message %}
+    <p class="error">{{ asset.error_message }}</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h3>Vector Records</h3>
+
+    {% set docs = records.get("documents", []) %}
+    {% set metas = records.get("metadatas", []) %}
+
+    {% for doc in docs %}
+        <div class="record-block">
+            <p>{{ doc[:700] }}</p>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}

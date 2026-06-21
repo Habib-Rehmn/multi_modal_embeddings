@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header">
+    <p class="eyebrow">Grounded Multimodal RAG</p>
+    <h2>Ask questions over your indexed media library</h2>
+</section>
+
+<section class="panel">
+    <form id="ragForm" class="rag-form">
+        <textarea name="question" placeholder="Ask a question about your files..." required></textarea>
+
+        <div class="form-row">
+            <select name="media_type">
+                <option value="all">All media</option>
+                <option value="text">Text</option>
+                <option value="pdf">PDF</option>
+                <option value="image">Images</option>
+                <option value="audio">Audio</option>
+                <option value="video">Video</option>
+            </select>
+
+            <button class="primary-btn">Ask Gemini</button>
+        </div>
+    </form>
+</section>
+
+<section id="ragAnswer" class="answer-box hidden"></section>
+<section id="ragSources" class="results-grid"></section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById("ragForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const answerBox = document.getElementById("ragAnswer");
+    const sourcesBox = document.getElementById("ragSources");
+
+    answerBox.classList.remove("hidden");
+    answerBox.innerHTML = "Thinking...";
+    sourcesBox.innerHTML = "";
+
+    const formData = new FormData(e.target);
+    formData.append("top_k", "8");
+
+    const res = await fetch("/api/rag/ask", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+        answerBox.innerHTML = data.detail || "Error";
+        return;
+    }
+
+    answerBox.innerHTML = `<h3>Answer</h3><p>${(data.answer || "").replaceAll("\n", "<br>")}</p>`;
+
+    for (const item of data.sources || []) {
+        const meta = item.metadata || {};
+        const thumb = meta.thumbnail_url || "";
+        const source = meta.segment_url || meta.source_url || "";
+
+        const card = document.createElement("article");
+        card.className = "result-card";
+        card.innerHTML = `
+            ${thumb ? `<img src="${thumb}" class="thumb">` : `<div class="thumb placeholder">${meta.media_type || "file"}</div>`}
+            <div class="result-body">
+                <span class="badge">${meta.media_type || ""}</span>
+                <h3>${meta.file_name || "Source"}</h3>
+                <p>${(item.document || "").slice(0, 220)}</p>
+                ${source ? `<a href="${source}" target="_blank" class="link">Open source</a>` : ""}
+            </div>
+        `;
+        sourcesBox.appendChild(card);
+    }
+});
+</script>
+{% endblock %}
